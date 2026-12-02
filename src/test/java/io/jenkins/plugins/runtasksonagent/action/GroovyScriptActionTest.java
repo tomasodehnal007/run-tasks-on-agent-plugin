@@ -7,12 +7,19 @@ import static io.jenkins.plugins.runtasksonagent.TestSupport.projectOn;
 import hudson.model.FreeStyleBuild;
 import hudson.slaves.DumbSlave;
 import io.jenkins.plugins.runtasksonagent.condition.NoCondition;
+import java.time.Duration;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.jvnet.hudson.test.JenkinsRule;
 import org.jvnet.hudson.test.junit.jupiter.WithJenkins;
 
 @WithJenkins
 class GroovyScriptActionTest {
+
+    @AfterEach
+    void restoreTimeout() {
+        GroovyScriptAction.timeout = Duration.ofMinutes(60);
+    }
 
     @Test
     void outputOfTheScriptGoesToTheBuildLog(JenkinsRule jenkins) throws Exception {
@@ -22,5 +29,18 @@ class GroovyScriptActionTest {
         FreeStyleBuild build = jenkins.buildAndAssertSuccess(projectOn(jenkins, agent, "echo hello"));
 
         jenkins.assertLogContains("GROOVY_42", build);
+    }
+
+    @Test
+    void scriptThatRunsTooLongIsStopped(JenkinsRule jenkins) throws Exception {
+        GroovyScriptAction.timeout = Duration.ofSeconds(2);
+        DumbSlave agent = agentWith(
+                jenkins,
+                post(new NoCondition(), new GroovyScriptAction("Thread.sleep(120000); println 'GROOVY_LATE'")));
+
+        FreeStyleBuild build = jenkins.buildAndAssertSuccess(projectOn(jenkins, agent, "echo hello"));
+
+        jenkins.assertLogContains("did not finish within", build);
+        jenkins.assertLogNotContains("GROOVY_LATE", build);
     }
 }
