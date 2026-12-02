@@ -24,11 +24,8 @@ public class CleanWorkspaceAction extends Action {
     /**
      * {@inheritDoc}
      *
-     * <p>Works before the build too, when the workspace is not allocated yet: then the default location
-     * of the workspace of the job is cleaned (see {@link TaskContext#workspaceOrDefault()}). Another build of the
-     * same job may be using that directory at the time (concurrent builds), so it is cleaned only while holding
-     * Jenkins' lease on it, as a build would; if it is in use, it is left alone. A workspace that does not exist
-     * is not an error. In a Pipeline build the workspace is not known, so nothing is cleaned.
+     * <p>Before the build, when no workspace is allocated yet, the default workspace of the job is cleaned unless
+     * another build is using it. In a Pipeline build the workspace is not known, so nothing is cleaned.
      *
      * @throws AbortException if the workspace is not known, as in a Pipeline build
      * @throws IOException if a file cannot be deleted
