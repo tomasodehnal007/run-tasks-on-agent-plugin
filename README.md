@@ -141,6 +141,7 @@ starting Jenkins. Durations are in minutes, or with a unit such as `90m`.
 
 | System property | Default | Meaning |
 |---|---|---|
+| `io.jenkins.plugins.runtasksonagent.util.ScriptRunner.timeout` | 60 minutes | how long a shell script (action, condition or reboot command) may run before it is killed |
 | `io.jenkins.plugins.runtasksonagent.action.RebootAction.reconnectTimeout` | 10 minutes | how long a reboot waits for the agent to connect again |
 | `io.jenkins.plugins.runtasksonagent.action.GracefulRebootAction.maxWait` | 30 minutes | how long a graceful reboot waits for the other builds on the agent |
 | `io.jenkins.plugins.runtasksonagent.execution.FreestyleRunListener.nodeBlocksTimeout` | 60 minutes | how long a finished Pipeline build waits for the tasks after its `node` blocks |
