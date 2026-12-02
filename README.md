@@ -130,7 +130,21 @@ running the agent must be allowed to run it.
 
 The agent has to connect again by itself after the machine starts, e.g. as a system service. The plugin waits
 up to 10 minutes for the agent to come back online. *Reboot the agent's machine when other builds have finished*
-first waits up to 30 minutes for the other builds on the agent.
+first waits up to 30 minutes for the other builds on the agent. Both limits can be changed, see
+[System properties](#system-properties).
+
+## System properties
+
+Some limits can be changed with [system properties](https://www.jenkins.io/doc/book/managing/system-properties/)
+of the controller, e.g. `-Dio.jenkins.plugins.runtasksonagent.action.RebootAction.reconnectTimeout=15m` when
+starting Jenkins. Durations are in minutes, or with a unit such as `90m`.
+
+| System property | Default | Meaning |
+|---|---|---|
+| `io.jenkins.plugins.runtasksonagent.action.RebootAction.reconnectTimeout` | 10 minutes | how long a reboot waits for the agent to connect again |
+| `io.jenkins.plugins.runtasksonagent.action.GracefulRebootAction.maxWait` | 30 minutes | how long a graceful reboot waits for the other builds on the agent |
+| `io.jenkins.plugins.runtasksonagent.execution.FreestyleRunListener.nodeBlocksTimeout` | 60 minutes | how long a finished Pipeline build waits for the tasks after its `node` blocks |
+| `io.jenkins.plugins.runtasksonagent.execution.DuringBuildRunner.threads` | 10 | how many during-build checks can run at the same time, over all builds |
 
 ## Known limitations
 
