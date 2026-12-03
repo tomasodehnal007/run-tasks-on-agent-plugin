@@ -40,6 +40,7 @@ Typical uses:
 |---|---|---|:---:|:---:|:---:|
 | No condition | | always | ✓ | ✓ | ✓ |
 | Script exits with code 0 | shell script | the script, run on the agent, exits with code 0 | ✓ | ✓ | ✓ |
+| Agent's operating system | Unix or Windows | the agent runs on that system (Unix includes Linux and macOS) | ✓ | ✓ | ✓ |
 | Free disk space is low | size, MiB or GiB | the free space in the agent's root directory is below the size | ✓ | ✓ | ✓ |
 | The last builds on this agent all failed | number of builds | the last N finished Freestyle builds on the agent, of any job, all failed | ✓ | ✓ | ✓ |
 | Average duration of the last builds on this agent | number of builds, longer or shorter, duration | the average duration of the last N finished Freestyle builds on the agent is longer or shorter than the duration | ✓ | ✓ | ✓ |

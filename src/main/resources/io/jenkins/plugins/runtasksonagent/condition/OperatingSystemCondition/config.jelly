@@ -1,0 +1,6 @@
+<?jelly escape-by-default='true'?>
+<j:jelly xmlns:j="jelly:core" xmlns:f="/lib/form">
+  <f:entry title="Is" field="system">
+    <f:enum default="UNIX">${it.displayName}</f:enum>
+  </f:entry>
+</j:jelly>
