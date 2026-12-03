@@ -52,7 +52,7 @@ Typical uses:
 | Action | Parameters | What it does | Before | During | After |
 |---|---|---|:---:|:---:|:---:|
 | Run custom shell script | shell script | runs the script on the agent; a non-zero exit code means the task failed | ✓ | ✓ | ✓ |
-| Run Groovy script on the agent | Groovy script | runs the script in the agent's JVM, its output goes to the build log | ✓ | ✓ | ✓ |
+| Run Groovy script on the agent | Groovy script | once an administrator has approved the script, runs it in the agent's JVM; its output goes to the build log | ✓ | ✓ | ✓ |
 | Take agent offline | | the agent accepts no new builds until it is brought back online | ✓ | ✓ | ✓ |
 | Stop build | | aborts the build | ✓ | ✓ | |
 | Clean workspace | | empties the build's workspace (before the build: the one the job's previous build left, unless another build is using it) | ✓ | | ✓ |
@@ -167,6 +167,12 @@ starting Jenkins. Durations are in minutes, or with a unit such as `90m`.
 * Tasks can be configured by users with the *Agent/Configure* permission on the agent. Tasks on the built-in node
   can only be configured by administrators.
 * Scripts and other actions run on the agent as the operating system user running the agent, like build steps do.
+* Shell scripts and reboot commands run in every build on the agent, whatever the job. Configuring tasks on an agent
+  is therefore like configuring a build step in all jobs that run there.
+* Groovy scripts run inside the agent's JVM, which Jenkins otherwise allows only to administrators (the agent's script
+  console). So a Groovy script runs only after an administrator has approved it in *Manage Jenkins » In-process
+  Script Approval*, also when the configuration is uploaded as `config.xml`. On the built-in node a Groovy script runs
+  inside the Jenkins controller itself.
 
 ## Extending
 
