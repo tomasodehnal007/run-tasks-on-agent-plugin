@@ -1,0 +1,9 @@
+<?jelly escape-by-default='true'?>
+<!-- The reboot command shared with RebootAction, plus the limit of the wait that only the graceful reboot has. -->
+<j:jelly xmlns:j="jelly:core" xmlns:st="jelly:stapler" xmlns:f="/lib/form">
+  <st:include page="config.jelly" class="io.jenkins.plugins.runtasksonagent.action.RebootAction"/>
+  <f:entry title="Wait for other builds at most (minutes)" field="maxWaitMinutes"
+           description="Leave empty for the default: 30 minutes, unless changed by a system property.">
+    <f:number min="1"/>
+  </f:entry>
+</j:jelly>

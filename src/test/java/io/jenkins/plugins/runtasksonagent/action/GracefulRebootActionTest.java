@@ -80,6 +80,15 @@ class GracefulRebootActionTest {
         assertTrue(secondLog.contains("Another build is already rebooting the agent"));
     }
 
+    @Test
+    void maxWaitFallsBackToTheDefault(JenkinsRule jenkins) {
+        GracefulRebootAction action = new GracefulRebootAction(null);
+        assertEquals(Duration.ofMinutes(30), action.maxWait());
+
+        action.setMaxWaitMinutes(5);
+        assertEquals(Duration.ofMinutes(5), action.maxWait());
+    }
+
     private DumbSlave rebootingAgent(JenkinsRule jenkins) throws Exception {
         RebootAction.reconnectTimeout = Duration.ofSeconds(1);
         DumbSlave agent = new DumbSlave(

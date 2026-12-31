@@ -57,7 +57,7 @@ Typical uses:
 | Stop build | | aborts the build | ✓ | ✓ | |
 | Clean workspace | | empties the build's workspace (before a Freestyle build: the one the job's previous build left; in Pipeline only after the `node` block), unless another build is using it | ✓ | | ✓ |
 | Reboot the agent's machine | reboot command (optional) | takes the agent offline, reboots the machine and waits for the agent to connect again; not offered on the built-in node | | | ✓ |
-| Reboot the agent's machine when other builds have finished | reboot command (optional) | like the previous one, but first waits for the other builds on the agent to finish | | | ✓ |
+| Reboot the agent's machine when other builds have finished | reboot command (optional), maximum wait in minutes (optional) | like the previous one, but first waits for the other builds on the agent to finish | | | ✓ |
 
 Shell scripts (the action and the condition) run like the *Execute shell* build step (`sh -xe` on Unix, `cmd` on Windows).
 
@@ -132,8 +132,8 @@ would restart the Jenkins controller.
 
 The agent has to connect again by itself after the machine starts, e.g. as a system service. The plugin waits
 up to 10 minutes for the agent to come back online. *Reboot the agent's machine when other builds have finished*
-first waits up to 30 minutes for the other builds on the agent. Both limits can be changed, see
-[System properties](#system-properties).
+first waits up to 30 minutes, or as long as set in the task, for the other builds on the agent. Both limits can be
+changed, see [System properties](#system-properties).
 
 ## System properties
 
@@ -146,8 +146,8 @@ starting Jenkins. Durations are in minutes, or with a unit such as `90m`.
 | `io.jenkins.plugins.runtasksonagent.util.ScriptRunner.timeout` | 60 minutes | how long a shell script (action, condition or reboot command) may run before it is killed |
 | `io.jenkins.plugins.runtasksonagent.action.GroovyScriptAction.timeout` | 60 minutes | how long a Groovy script may run before it is interrupted |
 | `io.jenkins.plugins.runtasksonagent.action.RebootAction.reconnectTimeout` | 10 minutes | how long a reboot waits for the agent to connect again |
-| `io.jenkins.plugins.runtasksonagent.action.GracefulRebootAction.maxWait` | 30 minutes | how long a graceful reboot waits for the other builds on the agent |
-| `io.jenkins.plugins.runtasksonagent.execution.FreestyleRunListener.nodeBlocksTimeout` | 60 minutes | how long a finished Pipeline build waits for the tasks after its `node` blocks |
+| `io.jenkins.plugins.runtasksonagent.action.GracefulRebootAction.maxWait` | 30 minutes | how long a graceful reboot waits for the other builds on the agent, unless the task sets it |
+| `io.jenkins.plugins.runtasksonagent.execution.FreestyleRunListener.nodeBlocksTimeout` | 60 minutes | how long a finished Pipeline build waits for the tasks after its `node` blocks; raise it when a graceful reboot may wait longer |
 | `io.jenkins.plugins.runtasksonagent.execution.DuringBuildRunner.threads` | 10 | how many during-build checks can run at the same time, over all builds |
 
 ## Known limitations

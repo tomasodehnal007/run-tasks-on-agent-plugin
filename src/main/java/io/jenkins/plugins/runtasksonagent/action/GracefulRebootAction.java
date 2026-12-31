@@ -16,13 +16,14 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import jenkins.util.SystemProperties;
 import org.kohsuke.stapler.DataBoundConstructor;
+import org.kohsuke.stapler.DataBoundSetter;
 
 /**
  * Like {@link RebootAction}, but after taking the agent offline (no new builds) it first waits until the
  * other builds running on the agent have finished, and only then reboots. Only offered after the build.
  *
- * <p>The wait is limited, so a stuck build cannot block this one forever. It has the same
- * "Reboot command" field as {@link RebootAction}, whose form it shares.
+ * <p>The wait is limited, so a stuck build cannot block this one forever. Its form has the "Reboot command" field
+ * of {@link RebootAction} and the limit of the wait.
  *
  * <p>Only one build reboots an agent at a time: if builds running at the same time on the agent all want a
  * graceful reboot, the first one reboots it and the others skip theirs, instead of waiting for each other.
@@ -32,15 +33,18 @@ public class GracefulRebootAction extends RebootAction {
     private static final Duration POLL_INTERVAL = Duration.ofSeconds(1);
 
     /**
-     * How long to wait for the other builds; 30 minutes by default, changed by the system property
-     * {@code io.jenkins.plugins.runtasksonagent.action.GracefulRebootAction.maxWait} (in minutes, or with a unit
-     * such as {@code 45m}).
+     * How long to wait for the other builds when the task does not say; 30 minutes by default, changed by the system
+     * property {@code io.jenkins.plugins.runtasksonagent.action.GracefulRebootAction.maxWait} (in minutes, or with a
+     * unit such as {@code 45m}).
      */
-    private static final Duration MAX_WAIT = SystemProperties.getDuration(
+    private static final Duration DEFAULT_MAX_WAIT = SystemProperties.getDuration(
             GracefulRebootAction.class.getName() + ".maxWait", ChronoUnit.MINUTES, Duration.ofMinutes(30));
 
     /** Names of the agents a graceful reboot is in progress on. */
     private static final Set<String> REBOOTING = ConcurrentHashMap.newKeySet();
+
+    @CheckForNull
+    private Integer maxWaitMinutes;
 
     /**
      * @param command the command that reboots the machine, or {@code null} or blank for the default
@@ -49,6 +53,28 @@ public class GracefulRebootAction extends RebootAction {
     @DataBoundConstructor
     public GracefulRebootAction(@CheckForNull String command) {
         super(command);
+    }
+
+    @CheckForNull
+    public Integer getMaxWaitMinutes() {
+        return maxWaitMinutes;
+    }
+
+    /**
+     * @param maxWaitMinutes how long to wait for the other builds, or {@code null} for the default
+     */
+    @DataBoundSetter
+    public void setMaxWaitMinutes(@CheckForNull Integer maxWaitMinutes) {
+        this.maxWaitMinutes = maxWaitMinutes;
+    }
+
+    /**
+     * Returns how long to wait for the other builds: the limit set in the form, otherwise the default.
+     *
+     * @return the limit of the wait
+     */
+    Duration maxWait() {
+        return maxWaitMinutes != null && maxWaitMinutes > 0 ? Duration.ofMinutes(maxWaitMinutes) : DEFAULT_MAX_WAIT;
     }
 
     /**
@@ -77,18 +103,19 @@ public class GracefulRebootAction extends RebootAction {
      * <p>Waits until no other executor of the agent is busy. The executor running this build is not
      * counted, otherwise the action would wait for itself.
      *
-     * @throws AbortException if other builds are still running after the time limit (30 minutes by default)
+     * @throws AbortException if other builds are still running after {@link #maxWait()}
      */
     @Override
     protected void waitBeforeReboot(TaskContext context) throws IOException, InterruptedException {
         context.listener().getLogger().println("Waiting for the other builds on the agent to finish");
-        long deadline = System.nanoTime() + MAX_WAIT.toNanos();
+        Duration maxWait = maxWait();
+        long deadline = System.nanoTime() + maxWait.toNanos();
         while (otherBuildsRunning(context.computer())) {
             if (System.nanoTime() - deadline > 0) {
                 context.computer()
                         .setTemporaryOfflineCause(
                                 new OfflineCause.ByCLI("Reboot not done: other builds were still running after "
-                                        + MAX_WAIT.toMinutes() + " minutes"));
+                                        + maxWait.toMinutes() + " minutes"));
                 throw new AbortException("Other builds are still running on the agent, giving up the reboot");
             }
             Thread.sleep(POLL_INTERVAL.toMillis());
