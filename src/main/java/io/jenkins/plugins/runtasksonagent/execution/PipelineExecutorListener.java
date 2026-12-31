@@ -2,6 +2,7 @@ package io.jenkins.plugins.runtasksonagent.execution;
 
 import edu.umd.cs.findbugs.annotations.CheckForNull;
 import hudson.Extension;
+import hudson.FilePath;
 import hudson.model.Computer;
 import hudson.model.Executor;
 import hudson.model.ExecutorListener;
@@ -20,7 +21,10 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ScheduledFuture;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import org.jenkinsci.plugins.workflow.actions.WorkspaceAction;
 import org.jenkinsci.plugins.workflow.flow.FlowExecutionOwner;
+import org.jenkinsci.plugins.workflow.graph.FlowNode;
+import org.jenkinsci.plugins.workflow.support.steps.ExecutorStepExecution;
 
 /**
  * Trigger for Pipeline builds.
@@ -140,7 +144,27 @@ public class PipelineExecutorListener implements ExecutorListener {
         }
         TaskListener listener = ActionRunner.prefixed(listenerOf(run), computer, executor);
         long startedAt = System.currentTimeMillis() - executor.getElapsedTime();
-        return new TaskContext(run, computer, node.createLauncher(listener), listener, null, startedAt);
+        return new TaskContext(
+                run, computer, node.createLauncher(listener), listener, workspaceOf(executable), startedAt);
+    }
+
+    /** Returns the workspace of the {@code node} block, or {@code null} before Pipeline has allocated it. */
+    @CheckForNull
+    private static FilePath workspaceOf(Queue.Executable executable) {
+        if (!(executable.getParent() instanceof ExecutorStepExecution.PlaceholderTask block)) {
+            return null;
+        }
+        try {
+            FlowNode node = block.getNode();
+            WorkspaceAction workspace = node == null ? null : node.getAction(WorkspaceAction.class);
+            return workspace == null ? null : workspace.getWorkspace();
+        } catch (IOException e) {
+            LOGGER.log(Level.WARNING, "Cannot find the workspace of " + executable, e);
+            return null;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return null;
+        }
     }
 
     /** Returns the console log of the build, so that task output appears in it like for Freestyle builds. */

@@ -75,7 +75,7 @@ public record TaskContext(
      *
      * <p>The default is the standard location for the job on the agent. A job with a custom workspace can use
      * another one, which is known only once it is allocated. In a Pipeline build the workspace of a
-     * {@code node} block is not known at all, so there is no default.
+     * {@code node} block is known only once Pipeline has allocated it, and there is no default.
      *
      * @return the workspace, or {@code null} if neither the build nor its agent and job are known, or the
      *     build is a Pipeline build

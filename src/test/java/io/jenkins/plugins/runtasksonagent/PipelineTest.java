@@ -7,10 +7,13 @@ import static io.jenkins.plugins.runtasksonagent.TestSupport.echo;
 import static io.jenkins.plugins.runtasksonagent.TestSupport.post;
 import static io.jenkins.plugins.runtasksonagent.TestSupport.pre;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import hudson.FilePath;
 import hudson.model.Result;
 import hudson.slaves.DumbSlave;
+import io.jenkins.plugins.runtasksonagent.action.CleanWorkspaceAction;
 import io.jenkins.plugins.runtasksonagent.action.ShellScriptAction;
 import io.jenkins.plugins.runtasksonagent.condition.NoCondition;
 import io.jenkins.plugins.runtasksonagent.entry.PreBuildEntry;
@@ -125,6 +128,22 @@ class PipelineTest {
         } finally {
             FreestyleRunListenerAccess.nodeBlocksTimeout(original);
         }
+    }
+
+    @Test
+    void tasksAfterTheNodeBlockRunInItsWorkspace(JenkinsRule jenkins) throws Exception {
+        DumbSlave agent = agentWith(
+                jenkins,
+                "agent-a",
+                post(new NoCondition(), new ShellScriptAction("echo POST_PWD=$(pwd)")),
+                post(new NoCondition(), new CleanWorkspaceAction()));
+
+        WorkflowRun build = run(jenkins, "node('agent-a') { writeFile file: 'leftover', text: 'x' }", Result.SUCCESS);
+
+        FilePath workspace = agent.getWorkspaceFor(build.getParent());
+        jenkins.assertLogContains("POST_PWD=" + workspace.getRemote(), build);
+        assertTrue(workspace.exists());
+        assertFalse(workspace.child("leftover").exists());
     }
 
     private static WorkflowRun run(JenkinsRule jenkins, String script, Result expected) throws Exception {

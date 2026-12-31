@@ -9,6 +9,7 @@ import io.jenkins.plugins.runtasksonagent.Phase;
 import io.jenkins.plugins.runtasksonagent.TaskContext;
 import io.jenkins.plugins.runtasksonagent.TaskDescriptor;
 import java.io.IOException;
+import org.jenkinsci.plugins.workflow.flow.FlowExecutionOwner;
 import org.kohsuke.stapler.DataBoundConstructor;
 
 /**
@@ -24,24 +25,25 @@ public class CleanWorkspaceAction extends Action {
     /**
      * {@inheritDoc}
      *
-     * <p>Before the build, when no workspace is allocated yet, the default workspace of the job is cleaned unless
-     * another build is using it. In a Pipeline build the workspace is not known, so nothing is cleaned.
+     * <p>Before a Freestyle build, when no workspace is allocated yet, the default workspace of the job is cleaned
+     * unless another build is using it. After a Pipeline {@code node} block, whose workspace Pipeline has already
+     * released, it is cleaned likewise; before the block it is not known yet, so nothing is cleaned.
      *
-     * @throws AbortException if the workspace is not known, as in a Pipeline build
+     * @throws AbortException if the workspace is not known, as before a Pipeline {@code node} block
      * @throws IOException if a file cannot be deleted
      * @throws InterruptedException if the thread is interrupted while deleting
      */
     @Override
     public void runAction(TaskContext context) throws IOException, InterruptedException {
         FilePath allocated = context.workspace();
-        if (allocated != null) {
-            // The build has allocated it and holds the lease.
+        if (allocated != null && !(context.run() instanceof FlowExecutionOwner.Executable)) {
+            // The build holds the lease, except in Pipeline, which releases it when the node block ends.
             allocated.deleteContents();
             return;
         }
         FilePath workspace = context.workspaceOrDefault();
         if (workspace == null) {
-            throw new AbortException("The workspace is not known (not supported in Pipeline builds)");
+            throw new AbortException("The workspace is not known yet (before a Pipeline node block)");
         }
         Computer computer = context.computer();
         if (computer == null) {

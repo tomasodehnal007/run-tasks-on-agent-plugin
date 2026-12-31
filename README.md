@@ -55,7 +55,7 @@ Typical uses:
 | Run Groovy script on the agent | Groovy script | once an administrator has approved the script, runs it in the agent's JVM; its output goes to the build log | ✓ | ✓ | ✓ |
 | Take agent offline | | the agent accepts no new builds until it is brought back online | ✓ | ✓ | ✓ |
 | Stop build | | aborts the build | ✓ | ✓ | |
-| Clean workspace | | empties the build's workspace (before the build: the one the job's previous build left, unless another build is using it) | ✓ | | ✓ |
+| Clean workspace | | empties the build's workspace (before a Freestyle build: the one the job's previous build left; in Pipeline only after the `node` block), unless another build is using it | ✓ | | ✓ |
 | Reboot the agent's machine | reboot command (optional) | takes the agent offline, reboots the machine and waits for the agent to connect again; not offered on the built-in node | | | ✓ |
 | Reboot the agent's machine when other builds have finished | reboot command (optional) | like the previous one, but first waits for the other builds on the agent to finish | | | ✓ |
 
@@ -155,8 +155,8 @@ starting Jenkins. Durations are in minutes, or with a unit such as `90m`.
 * Tested on Linux agents only, Windows agents are not tested.
 * In Pipeline builds the tasks after a `node` block run while the Pipeline already continues.
 * In Pipeline builds *Result of the build* is never met, the result of a `node` block is not known yet.
-* In Pipeline builds the workspace of a `node` block is not known: scripts run in the agent's root directory and
-  *Clean workspace* does nothing.
+* In Pipeline builds the tasks before a `node` block do not know its workspace yet: their scripts run in the agent's
+  root directory and *Clean workspace* fails.
 * *The last builds on this agent …* conditions only count Freestyle builds.
 * An error in a Groovy script is only printed to the build log, the task does not count as failed.
 * A Groovy script that is busy computing (not waiting) cannot be stopped: after the time limit the build continues,
