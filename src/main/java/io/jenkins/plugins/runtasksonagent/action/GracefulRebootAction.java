@@ -123,5 +123,15 @@ public class GracefulRebootAction extends RebootAction {
         public boolean isApplicable(Phase phase) {
             return phase == Phase.POST_BUILD;
         }
+
+        /**
+         * {@inheritDoc}
+         *
+         * @return {@code false}: rebooting the built-in node would restart the Jenkins controller
+         */
+        @Override
+        public boolean isApplicableToBuiltInNode() {
+            return false;
+        }
     }
 }

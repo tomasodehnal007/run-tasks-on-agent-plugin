@@ -56,7 +56,7 @@ Typical uses:
 | Take agent offline | | the agent accepts no new builds until it is brought back online | ✓ | ✓ | ✓ |
 | Stop build | | aborts the build | ✓ | ✓ | |
 | Clean workspace | | empties the build's workspace (before the build: the one the job's previous build left, unless another build is using it) | ✓ | | ✓ |
-| Reboot the agent's machine | reboot command (optional) | takes the agent offline, reboots the machine and waits for the agent to connect again | | | ✓ |
+| Reboot the agent's machine | reboot command (optional) | takes the agent offline, reboots the machine and waits for the agent to connect again; not offered on the built-in node | | | ✓ |
 | Reboot the agent's machine when other builds have finished | reboot command (optional) | like the previous one, but first waits for the other builds on the agent to finish | | | ✓ |
 
 Shell scripts (the action and the condition) run like the *Execute shell* build step (`sh -xe` on Unix, `cmd` on Windows).
@@ -127,7 +127,8 @@ Building
 
 The reboot actions restart the whole machine, not only the agent process. The default command is
 `shutdown -r now` (Linux, macOS) or `shutdown -r -f -t 0` (Windows) and can be changed in the form. The user
-running the agent must be allowed to run it.
+running the agent must be allowed to run it. The reboot actions are not offered on the built-in node, where they
+would restart the Jenkins controller.
 
 The agent has to connect again by itself after the machine starts, e.g. as a system service. The plugin waits
 up to 10 minutes for the agent to come back online. *Reboot the agent's machine when other builds have finished*

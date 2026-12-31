@@ -1,8 +1,9 @@
 <?jelly escape-by-default='true'?>
 <!-- Shared by every entry type (Jenkins looks for config.jelly in the class and its superclasses).
      Here "descriptor" is the descriptor of the entry type being drawn, so each dropdown lists only
-     the conditions / actions applicable in that entry's phase. -->
+     the conditions / actions applicable in that entry's phase; h.filterDescriptors also hides those not offered
+     on the page being configured ("it"), e.g. on the built-in node. -->
 <j:jelly xmlns:j="jelly:core" xmlns:f="/lib/form">
-  <f:dropdownDescriptorSelector field="condition" title="Condition" descriptors="${descriptor.conditionDescriptors}"/>
-  <f:dropdownDescriptorSelector field="action" title="Action" descriptors="${descriptor.actionDescriptors}"/>
+  <f:dropdownDescriptorSelector field="condition" title="Condition" descriptors="${h.filterDescriptors(it, descriptor.conditionDescriptors)}"/>
+  <f:dropdownDescriptorSelector field="action" title="Action" descriptors="${h.filterDescriptors(it, descriptor.actionDescriptors)}"/>
 </j:jelly>

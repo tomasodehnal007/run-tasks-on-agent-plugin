@@ -13,6 +13,7 @@ import io.jenkins.plugins.runtasksonagent.util.ScriptRunner;
 import java.io.IOException;
 import java.time.Duration;
 import java.time.temporal.ChronoUnit;
+import jenkins.model.Jenkins;
 import jenkins.util.SystemProperties;
 import org.kohsuke.stapler.DataBoundConstructor;
 
@@ -82,7 +83,7 @@ public class RebootAction extends Action {
      * <p>After the command it waits until the agent connects again and then brings it back online, unless
      * someone else has taken it offline in the meantime.
      *
-     * @throws AbortException if the reboot command exits with a non-zero code (the agent then stays offline
+     * @throws AbortException if the agent is the built-in node, if the reboot command exits with a non-zero code (the agent then stays offline
      *     with a reason saying so), if {@link #waitBeforeReboot} gives up, or if the agent does not connect
      *     again in time
      * @throws IOException if {@link #waitBeforeReboot} fails
@@ -90,6 +91,9 @@ public class RebootAction extends Action {
      */
     @Override
     public void runAction(TaskContext context) throws IOException, InterruptedException {
+        if (context.computer() instanceof Jenkins.MasterComputer) {
+            throw new AbortException("The built-in node is not rebooted: it would restart the Jenkins controller");
+        }
         OfflineCause cause = SetOfflineAction.takeOffline(context);
         waitBeforeReboot(context);
         Computer computer = context.computer();
@@ -152,6 +156,16 @@ public class RebootAction extends Action {
         @Override
         public boolean isApplicable(Phase phase) {
             return phase == Phase.POST_BUILD;
+        }
+
+        /**
+         * {@inheritDoc}
+         *
+         * @return {@code false}: rebooting the built-in node would restart the Jenkins controller
+         */
+        @Override
+        public boolean isApplicableToBuiltInNode() {
+            return false;
         }
     }
 }

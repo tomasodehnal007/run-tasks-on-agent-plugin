@@ -29,6 +29,16 @@ public abstract class TaskDescriptor<T extends Describable<T>> extends Descripto
     }
 
     /**
+     * Tells whether the condition or action is offered on the built-in node. Override to hide it there; the
+     * form applies it through {@link BuiltInNodeFilter}.
+     *
+     * @return {@code true} if it is offered on the built-in node; by default it is
+     */
+    public boolean isApplicableToBuiltInNode() {
+        return true;
+    }
+
+    /**
      * Lists the registered descriptors of the given type that are offered in the given phase.
      *
      * @param <T> {@link Condition} or {@link Action}
